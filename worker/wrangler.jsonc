@@ -1,0 +1,55 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "prismagent-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-26",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "rules": [{ "type": "Text", "globs": ["**/*.sql"], "fallthrough": false }],
+  "vars": {
+    "MODEL_MODE": "fake",
+    "ZHIHU_MODE": "fake",
+    "DAILY_BUDGET_CNY": "10"
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "VISITORS", "class_name": "VisitorDO" },
+      { "name": "MATTERS", "class_name": "MatterDO" },
+      { "name": "PI_RUNS", "class_name": "PiRunDO" },
+      { "name": "METRICS", "class_name": "MetricsDO" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["VisitorDO", "MatterDO", "PiRunDO", "MetricsDO"] }
+  ],
+  "env": {
+    "preview": {
+      "name": "prismagent-api-preview",
+      "durable_objects": {
+        "bindings": [
+          { "name": "VISITORS", "class_name": "VisitorDO" },
+          { "name": "MATTERS", "class_name": "MatterDO" },
+          { "name": "PI_RUNS", "class_name": "PiRunDO" },
+          { "name": "METRICS", "class_name": "MetricsDO" }
+        ]
+      },
+      "vars": { "PREVIEW_PITR": "1", "PREVIEW_TEST_INVITES": "1", "MODEL_MODE": "live", "ZHIHU_MODE": "live", "DAILY_BUDGET_CNY": "30" },
+      "secrets": { "required": ["SESSION_HMAC_KEY", "ADMIN_TOKEN", "DEEPSEEK_API_KEY", "ZHIHU_ACCESS_SECRET", "MODEL_CREDENTIAL_KEY"] }
+    },
+    "production": {
+      "name": "prismagent-api-production",
+      "durable_objects": {
+        "bindings": [
+          { "name": "VISITORS", "class_name": "VisitorDO" },
+          { "name": "MATTERS", "class_name": "MatterDO" },
+          { "name": "PI_RUNS", "class_name": "PiRunDO" },
+          { "name": "METRICS", "class_name": "MetricsDO" }
+        ]
+      },
+      "vars": { "MODEL_MODE": "live", "ZHIHU_MODE": "live", "DAILY_BUDGET_CNY": "30" },
+      "secrets": { "required": ["SESSION_HMAC_KEY", "ADMIN_TOKEN", "DEEPSEEK_API_KEY", "ZHIHU_ACCESS_SECRET", "MODEL_CREDENTIAL_KEY"] }
+    }
+  }
+}

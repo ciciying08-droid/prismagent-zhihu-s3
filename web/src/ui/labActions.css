@@ -1,0 +1,19 @@
+#root .lab-reading .lab-reading-tools:has(.lab-adjust small) {
+  flex-wrap: nowrap;
+}
+
+#root .lab-reading .lab-adjust:has(small) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#root .lab-reading .lab-adjust:has(small) > svg {
+  flex: none;
+}
+
+#root .lab-reading .lab-adjust small {
+  display: block;
+  font-size: .82em;
+  font-weight: 500;
+  white-space: nowrap;
+}

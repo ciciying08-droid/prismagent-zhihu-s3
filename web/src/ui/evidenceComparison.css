@@ -1,0 +1,37 @@
+.evidence-comparison {
+  margin-block: 0 16px;
+  padding: 12px;
+  border: 1px solid var(--line, #d4dbd0);
+  border-radius: 8px;
+  background: var(--surface, #faf6ee);
+  overflow-wrap: anywhere;
+}
+.evidence-comparison p { margin: 0 0 8px; }
+.evidence-comparison p:last-child { margin-bottom: 0; }
+.evidence-comparison-notice { font-weight: 600; }
+.evidence-comparison-confirmation:focus { outline: 2px solid currentColor; outline-offset: 2px; }
+.review-evidence-body:has(> .evidence-comparison[data-edits-source-limit="true"]) .evidence-source-limit,
+.v2d-evidence:has(> details[open] > .evidence-comparison[data-edits-source-limit="true"]) .evidence-source-limit {
+  display: none;
+}
+.evidence-comparison-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+#root .evidence-comparison .evidence-comparison-primary {
+  background: var(--primary-deep, #1b5a45);
+  border-color: var(--primary-deep, #1b5a45);
+  color: #fff;
+  min-height: 44px;
+  padding-inline: 12px;
+}
+#root .evidence-comparison .evidence-comparison-primary:disabled { opacity: .55; }
+.evidence-comparison .evidence-comparison-form { display: grid; gap: 12px; padding: 4px 0 0; }
+.evidence-comparison-field { display: grid; gap: 3px; min-width: 0; }
+.evidence-comparison-field small { color: var(--ink-2, #455249); }
+.evidence-comparison-field :is(select, textarea) { width: 100%; min-width: 0; }
+.evidence-comparison .evidence-comparison-form button { justify-self: start; }
+.v2d-evidence > details > summary { cursor: pointer; }
+.v2d-evidence > details > .evidence-comparison { margin-top: 8px; }

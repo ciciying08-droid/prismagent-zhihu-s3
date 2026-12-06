@@ -1,0 +1,27 @@
+{
+  "name": "@prism/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./domain": "./src/domain/index.ts",
+    "./domain/types": "./src/domain/types.ts",
+    "./domain/id": "./src/domain/id.ts",
+    "./domain/rules": "./src/domain/rules.ts",
+    "./domain/profile": "./src/domain/profile.ts",
+    "./domain/labConfig": "./src/domain/labConfig.ts",
+    "./domain/ledger": "./src/domain/ledger.ts",
+    "./domain/lab": "./src/domain/lab.ts",
+    "./domain/scenarios": "./src/domain/scenarios.ts",
+    "./schemas": "./src/schemas/tools.ts",
+    "./validation": "./src/validation.ts",
+    "./text": "./src/text.ts"
+  },
+  "scripts": {
+    "build": "tsc --noEmit && tsc -p test/tsconfig.json"
+  },
+  "dependencies": {
+    "@earendil-works/pi-schema": "1.6.1"
+  }
+}

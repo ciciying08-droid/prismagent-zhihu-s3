@@ -1,0 +1,64 @@
+# PrismAgent 自托管运行器。由 deploy/remote.sh install-units 安装到 /etc/systemd/system/。
+# 密钥：/etc/prismagent/secrets.env（root:root 0600）。由 systemd（root）读取后作为环境变量交给进程，
+# 服务用户本身读不到这个文件；server.mjs 读出后立即从 process.env 删除，不传给 workerd 子进程。
+# 非密钥配置：/etc/prismagent/runtime.env（root:root 0644）。
+[Unit]
+Description=PrismAgent self-hosted runtime (Miniflare/workerd)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=10
+
+[Service]
+Type=simple
+User=prismagent
+Group=prismagent
+WorkingDirectory=/opt/prismagent/current
+EnvironmentFile=-/etc/prismagent/runtime.env
+EnvironmentFile=/etc/prismagent/secrets.env
+Environment=NODE_ENV=production
+# workerd 的 V8 新生代和 glibc 分配区调小，实测负载下 workerd 少占约 15%。
+Environment="MINIFLARE_WORKERD_V8_FLAGS=--max-semi-space-size=1"
+Environment=MALLOC_ARENA_MAX=2
+ExecStart=/opt/prismagent/node/bin/node --max-semi-space-size=1 --max-old-space-size=128 /opt/prismagent/current/runner/server.mjs
+Restart=always
+RestartSec=2
+TimeoutStopSec=20
+KillMode=mixed
+# 内存（原生 Linux 实测）：空闲约 165MB；10 个访客同时在用约 260MB；40 个访客同时在用约 580MB。
+# workerd 闲置后会驱逐 DO，但已占的内存不还给系统，要到下次重启（每天 04:30 的备份会重启一次）才回落。
+# 只设硬上限，不设 MemoryHigh：MemoryHigh 会节流整个进程，实测负载下运行器卡住而不重启。
+# 超过 MemoryMax 时内核杀进程，systemd 停掉整个单元，再由 Restart=always 拉起（约 2 秒，订阅断线后客户端自动重连）。
+MemoryMax=768M
+MemorySwapMax=0
+TasksMax=256
+LimitNOFILE=8192
+
+StateDirectory=prismagent
+StateDirectoryMode=0700
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+UMask=0077
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=prismagent
+
+[Install]
+WantedBy=multi-user.target

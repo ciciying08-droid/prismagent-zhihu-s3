@@ -1,0 +1,131 @@
+/* 提问气泡上方的一行思考状态：灰色小字，默认收起成单行，点开看完整文字。 */
+.prism-thinking-group {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  min-width: 0;
+}
+
+.prism-thinking {
+  min-width: 0;
+  color: var(--muted, #6f766d);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.prism-thinking-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.prism-thinking-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  min-height: 24px;
+  margin: 0;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.prism-thinking-toggle:hover .prism-thinking-label {
+  color: var(--ink-2, currentColor);
+}
+
+.prism-thinking-toggle:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.prism-thinking-toggle:focus-visible,
+.prism-thinking-body:focus-visible {
+  outline: 2px solid var(--primary-mid, currentColor);
+  outline-offset: 2px;
+}
+
+.prism-thinking-toggle[aria-expanded]::after {
+  content: "";
+  flex: none;
+  width: 5px;
+  height: 5px;
+  margin: 0 3px 3px 2px;
+  border-right: 1.4px solid currentColor;
+  border-bottom: 1.4px solid currentColor;
+  opacity: 0.7;
+  transform: rotate(45deg);
+  transition: transform 0.16s ease;
+}
+
+.prism-thinking-toggle[aria-expanded="true"]::after {
+  margin-bottom: 0;
+  transform: rotate(225deg) translate(-1px, -1px);
+}
+
+.prism-thinking-icon,
+.prism-thinking-label,
+.prism-thinking-sep {
+  flex: none;
+}
+
+/* 进行中：行尾跟着新字，被截掉的是前面的部分（省略号在左）；结束后改成从头显示。 */
+.prism-thinking-line {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: rtl;
+  text-align: left;
+}
+
+.prism-thinking-line > span {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.prism-thinking[data-state="done"] .prism-thinking-line {
+  direction: ltr;
+}
+
+.prism-thinking-status {
+  flex: none;
+  font-size: 11.5px;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+.prism-thinking-body {
+  box-sizing: border-box;
+  max-height: 40vh;
+  margin: 4px 0 2px 22px;
+  padding: 6px 10px;
+  overflow-y: auto;
+  border-left: 2px solid var(--line, currentColor);
+  color: inherit;
+  font-size: 12.5px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .prism-thinking[data-state="running"] .prism-thinking-icon {
+    animation: prism-thinking-pulse 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes prism-thinking-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}

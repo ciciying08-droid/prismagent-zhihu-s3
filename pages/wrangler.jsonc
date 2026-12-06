@@ -1,0 +1,16 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "prismagent",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2026-11-26",
+  "services": [{ "binding": "API_WORKER", "service": "prismagent-api" }],
+  "env": {
+    "preview": {
+      "services": [{ "binding": "API_WORKER", "service": "prismagent-api-preview" }]
+    },
+    "production": {
+      // 正式上线前临时共用预览后端，上线时改回 prismagent-api-production。
+      "services": [{ "binding": "API_WORKER", "service": "prismagent-api-preview" }]
+    }
+  }
+}

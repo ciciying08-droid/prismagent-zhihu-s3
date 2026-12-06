@@ -1,0 +1,12 @@
+{
+  "commit": null,
+  "configVersion": null,
+  "t13": { "commit": null, "technicalEvidence": null, "humanEvidence": null },
+  "deploymentApproval": null,
+  "priceAndInputBoundEvidence": null,
+  "dispatchInventoryEvidence": null,
+  "dispatchedRunIds": [],
+  "finalModes": {},
+  "pathEvidence": { "career": {}, "research": {} },
+  "samples": []
+}

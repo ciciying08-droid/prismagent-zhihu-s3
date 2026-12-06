@@ -1,0 +1,83 @@
+# 全程使用假上游，不配置任何密钥，也不登录 Cloudflare。
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# 功能分支（或同一 PR）有新推送时取消旧的运行，省额度。
+# Actions 表达式和 concurrency 组名都不分大小写，删除分支的 push 里 github.ref 还会落到默认分支，
+# 所以 main 的推送和删除分支事件各用 run_id 单独成组：它们不会被取消，也不会去取消别的运行。
+# 其余情况按 PR 号或被推送的 ref 分组。
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ (github.event.deleted || github.event.ref == 'refs/heads/main') && github.run_id || github.event.pull_request.number || github.event.ref }}
+  cancel-in-progress: true
+
+env:
+  MODEL_MODE: fake
+  ZHIHU_MODE: fake
+  WRANGLER_SEND_METRICS: 'false'
+
+jobs:
+  check:
+    name: 检查
+    # 删除分支也会触发 push，跳过
+    if: github.event.deleted != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      # runner 镜像自带 Google Chrome
+      CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+    steps:
+      # 浏览器验收只在开往 main 的 PR 和推送到 main 时跑，与检查放在同一任务里复用安装和构建产物。
+      # 在 shell 里判断，区分大小写，避免名为 Main 等的分支误跑验收。
+      - name: 判断是否跑浏览器验收
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" || "$GITHUB_REF" == "refs/heads/main" ]]; then
+            echo "RUN_ACCEPTANCE=true" >> "$GITHUB_ENV"
+          else
+            echo "RUN_ACCEPTANCE=false" >> "$GITHUB_ENV"
+          fi
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm run test:commands -w web
+
+      # ---- 浏览器验收（条件步骤）----
+      - name: Chrome 版本
+        if: env.RUN_ACCEPTANCE == 'true'
+        run: "$CHROMIUM_EXECUTABLE --version"
+      - name: 安装 WebKit
+        if: env.RUN_ACCEPTANCE == 'true'
+        run: npm exec -- playwright-core install --with-deps webkit
+      - name: 验证 Pages 发布包和电脑、手机在线入口
+        if: env.RUN_ACCEPTANCE == 'true'
+        run: |
+          test ! -e web/dist/mobile
+          node scripts/build-pages.mjs
+          node web/tests/pages-mobile.mjs
+      # 上面的 npm run build 已生成 web/dist，命令测试也已跑过，这里直接跑浏览器验收
+      - id: acceptance
+        name: 浏览器验收
+        if: env.RUN_ACCEPTANCE == 'true'
+        run: node web/tests/acceptance.mjs
+      - name: 上传失败截图
+        if: failure() && steps.acceptance.outcome == 'failure'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: acceptance-screenshots
+          path: web/test-results/acceptance/**/*.png
+          retention-days: 7
+          if-no-files-found: ignore

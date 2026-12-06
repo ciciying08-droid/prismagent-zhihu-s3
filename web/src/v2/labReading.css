@@ -1,0 +1,175 @@
+/* A route index and its landscape share one reading surface. */
+#root .reading-page {
+  --reading-ink: var(--primary-deep, #204d3f);
+  --reading-text: var(--ink, #283b32);
+  --reading-muted: var(--muted, #59695f);
+  --reading-line: color-mix(in srgb, var(--reading-ink) 20%, transparent);
+  --reading-wash: color-mix(in srgb, var(--reading-ink) 7%, transparent);
+  --reading-body: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  box-sizing: border-box;
+  width: min(100%, 1480px); max-width: none; margin: 0 auto;
+  padding: clamp(20px, 3.8vh, 52px) clamp(20px, 4.8vw, 76px) 28px;
+}
+#root .phase4-lab-page.reading-page:has(.phase4-console) {padding-top:clamp(20px,3.8vh,52px)}
+#root .lab-reading-head h1:focus {outline:none}
+#root .reading-page[hidden] {display:none}
+#root .lab-reading {color:var(--reading-text); min-width:0}
+#root .lab-reading-head, #root .lab-reading-foot, #root .lab-reading-tools, #root .lab-reading-foot > div {
+  display:flex; align-items:center; gap:20px;
+}
+#root .lab-reading-head, #root .lab-reading-foot {justify-content:space-between}
+#root .lab-reading-head {padding-bottom:clamp(17px,2.6vh,29px); border-bottom:1px solid var(--reading-line)}
+#root .lab-reading-head h1 {
+  margin:0; font-size:clamp(25px,2.5vw,38px); line-height:1.22; letter-spacing:.045em;
+  color:var(--reading-ink); text-align:left;
+}
+#root .lab-reading-head p, #root .lab-reading .lab-reading-label, #root .lab-reading-result p,
+#root .lab-reading-foot p {margin:0; font:normal 13px/1.65 var(--reading-body)!important; color:var(--reading-muted)}
+#root .lab-reading-head p {margin-top:7px}
+#root .lab-reading button.lab-text-action {
+  display:inline-flex; flex:none; align-items:center; justify-content:center; min-height:38px;
+  gap:8px; padding:2px 0; margin:0; border:0; border-radius:0; box-shadow:none;
+  background:transparent; color:var(--reading-ink); font:500 14px/1.45 var(--reading-body)!important;
+}
+#root .lab-reading button.lab-text-action:hover {text-decoration:underline; text-underline-offset:5px}
+#root .lab-reading-spread {
+  display:grid; grid-template-columns:minmax(240px,.78fr) minmax(0,1.85fr);
+  gap:clamp(32px,4vw,68px); align-items:center; margin:clamp(30px,5.4vh,64px) 0;
+}
+#root .lab-reading-choices, #root .lab-reading-plate {min-width:0}
+#root .lab-reading .lab-reading-label {font-size:12px!important; letter-spacing:.12em; color:var(--reading-ink)}
+#root .lab-reading-choices h2 {
+  margin:9px 0 clamp(16px,2.8vh,30px); font-family:var(--pdf-serif),serif; color:var(--reading-ink);
+  font-size:clamp(24px,2.16vw,35px); line-height:1.48; font-weight:600; letter-spacing:.012em;
+  overflow-wrap:anywhere; text-wrap:pretty;
+}
+#root .lab-route-index {border-block-start:1px solid var(--reading-line)}
+#root .lab-route-index button {
+  display:flex; width:100%; align-items:center; justify-content:flex-start; gap:12px; padding:13px 5px; min-height:50px;
+  border:0; border-block-end:1px solid var(--reading-line); border-radius:0; text-align:left;
+  font:500 15px/1.55 var(--reading-body)!important; color:var(--reading-muted); box-shadow:none; background:transparent;
+}
+#root .lab-route-index button > span:last-child {font:inherit!important; overflow-wrap:anywhere}
+#root .lab-route-index button[aria-pressed="true"] {color:var(--reading-ink);font-weight:650!important}
+#root .lab-route-index button:hover {background:var(--reading-wash)}
+#root .lab-route-letter, #root .lab-result-letter, #root .lab-map-letter {
+  display:inline-grid; flex:none; place-items:center; width:27px; height:29px;
+  border:1px solid var(--reading-line); border-radius:3px;
+  font:italic 17px/1 Georgia,serif!important; color:var(--reading-ink);
+}
+#root .lab-route-index [aria-pressed="true"] .lab-route-letter, #root .lab-result-letter {
+  background:var(--reading-ink); border-color:transparent; color:var(--pdf-paper,#fbf8ef);
+}
+#root .lab-reading-tools {margin-top:clamp(20px,3.3vh,38px); flex-wrap:wrap;gap:12px 22px}
+#root .lab-reading .lab-adjust {
+  display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:43px;
+  border:1px solid transparent; border-radius:6px; padding:9px 18px; margin:0;
+  background:var(--primary,#215740); color:var(--on-primary,#fff); box-shadow:none;
+  font:600 15px/1.4 var(--reading-body)!important;
+}
+#root .lab-reading .lab-adjust:hover {filter:brightness(.9)}
+#root .lab-reading-map {position:relative; isolation:isolate; min-width:0}
+#root .lab-reading-map .v2-road-figure {margin:0; padding:0; gap:0; border:0; background:transparent; box-shadow:none}
+#root .lab-reading-map .painted-road-map, #root .lab-reading-map .v2-road-scene, #root .lab-reading-map .fork-diagram-viewport {
+  overflow:hidden; border:1px solid var(--reading-line); border-radius:5px;
+}
+#root .lab-reading-map .painted-road-map {width:100%;margin:0}
+#root .lab-reading-map .v2-road-scene.pdf-road {
+  position:relative; inset:auto; width:100%; height:auto!important; min-height:0;
+  aspect-ratio:1195/600!important; container-type:inline-size;
+}
+#root .lab-reading-map .pdf-road .plate-canvas {
+  left:0; top:0; transform-origin:0 0;
+  transform:scale(var(--reading-scale,1)) translate(-30px,-200px);
+}
+#root .lab-reading-map .painted-road-map .lab-map-letter, #root .lab-reading-map .pdf-road-sign {
+  position:absolute; z-index:2; display:grid; place-items:center; width:32px; height:32px;
+  min-width:0; min-height:0; padding:0; border:1px solid #8b9b89; border-radius:50%;
+  background:#f9f7eefa; box-shadow:0 2px 5px #35513d22; color:#264f3d;
+  font:italic 17px/1 Georgia,serif!important; translate:-50% -50%;
+}
+#root .lab-reading-map .pdf-road-sign {width:42px;height:42px}
+#root .lab-reading-map .pdf-road-sign span {font:italic 21px/1 Georgia,serif!important}
+#root .lab-reading-map :is(.lab-map-letter,.pdf-road-sign)[aria-pressed="true"] {color:#fff; background:#365948; border-color:#f8f5e8}
+#root .lab-reading-map .pdf-road-hint {display:none}
+#root .lab-reading-map .pdf-road-reset {left:12px;bottom:10px}
+#root .lab-reading .lab-reading-result {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:12px;
+  align-items:start; padding:18px 2px 0;
+}
+#root .lab-reading-result .lab-result-letter {width:22px;height:25px;font-size:15px!important}
+#root .lab-reading-result strong {display:block; font-size:18px; line-height:1.4; color:var(--reading-ink)}
+#root .lab-reading-result p {margin-top:3px;overflow-wrap:anywhere}
+#root .lab-reading-result .lab-text-action {min-height:30px}
+#root .lab-reading-foot {padding-top:12px; border-top:1px solid var(--reading-line)}
+#root .lab-reading-foot p {font-size:12px!important}
+#root .lab-reading-foot .lab-text-action {font-size:13px!important}
+#root .lab-reading :is(button,select,input):focus-visible {outline:2px solid var(--reading-ink);outline-offset:3px}
+#root dialog:has(.lab-live-results), #root dialog:has(> .v2-lab-detail) {
+  position:fixed; box-sizing:border-box; inset:0 0 0 auto; margin:0; width:min(100%,470px); height:100dvh;
+  max-height:100dvh; max-width:100%; border:0; border-left:1px solid #9da99165;
+  border-radius:0; padding:0 clamp(18px,2.1vw,32px) 24px;
+  overflow:auto; overscroll-behavior:contain; background:var(--surface-solid,#f8f5ec);
+}
+#root dialog:has(.lab-live-results)::backdrop, #root dialog:has(> .v2-lab-detail)::backdrop,
+#root dialog:has(.lab-comparison-pane)::backdrop {background:rgb(27 47 38/.22)}
+#root dialog:has(.lab-live-results) > .dialog-head,
+#root dialog:has(> .v2-lab-detail) > .dialog-head {position:sticky;top:0;z-index:4;margin:0;background:inherit}
+#root dialog:has(.lab-live-results) .v2-lab-controls {
+  position:static; display:block; width:100%; max-width:none; height:auto; min-height:0; max-height:none;
+  padding:0; margin:0; border:0; border-radius:0; box-shadow:none; background:transparent; overflow:visible;
+}
+#root dialog:has(.lab-live-results) :is(.v2-lab-controls-header,.phase4-console-head) {padding:8px 0; margin:0; border:0}
+#root dialog:has(.lab-live-results) :is(.v2-lab-controls-title,.phase4-console-head h2) {
+  position:absolute;width:1px;height:1px; overflow:hidden;clip-path:inset(50%);padding:0;margin:-1px;
+}
+#root dialog:has(.lab-live-results) :is(.v2-lab-controls-list,.phase4-console-scroll) {max-height:none;overflow:visible;padding:0;scrollbar-gutter:auto}
+#root dialog:has(.lab-live-results) :is(.v2-lab-controls-footer,.phase4-console-footer) {position:static;padding:14px 0; background:transparent; flex-wrap:wrap}
+#root dialog:has(.lab-live-results) .phase4-console-frame {min-height:0}
+#root dialog:has(.lab-live-results) .phase4-console-tabs {margin:6px 0}
+#root dialog:has(.lab-live-results) .phase4-console .v2-lab-variable {padding:12px 0}
+#root dialog:has(.lab-live-results) .phase4-console .v2-lab-variable-head h3 {font-size:17px}
+#root dialog:has(.lab-live-results) .v2-lab-controls-footer .v2-main-button {min-height:39px;font-size:15px}
+#root .lab-live-results {padding:16px 0 5px; border-top:1px solid #96a38f66}
+#root .lab-live-results h3 {margin:0 0 11px;font-size:16px}
+#root .lab-live-results > div {display:flex;align-items:baseline; gap:10px;margin:10px 0}
+#root .lab-live-results > div > span {font:italic 16px Georgia,serif!important;color:var(--primary-deep)}
+#root .lab-live-results p {font-size:14px;line-height:1.5;margin:0}
+#root .lab-live-results :is(strong,small) {display:block}
+#root .lab-live-results small {color:var(--muted);font-size:13px}
+#root dialog:has(.lab-comparison-pane) {position:fixed;inset:0 0 0 auto;width:min(100%,1060px);padding-inline:clamp(15px,3vw,40px)}
+#root .lab-pane-actions {display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin:22px 0}
+#root dialog:has(> .v2-lab-detail) .v2-lab-detail {margin:0; padding:8px 0;border:0;box-shadow:none;background:transparent}
+#root dialog:has(> .v2-lab-detail) .v2-lab-detail-grid {grid-template-columns:1fr}
+@media(max-width:800px) {
+  #root .reading-page {padding:18px clamp(15px,4vw,32px) 24px}
+  #root .lab-reading-spread {grid-template-columns:minmax(0,1fr);gap:23px;margin:22px 0}
+  #root .lab-reading-choices h2 {font-size:23px;margin:6px 0 14px}
+  #root .lab-reading-head {align-items:start;gap:12px}
+  #root .lab-reading-head .lab-text-action {min-height:28px;font-size:12px!important}
+  #root .lab-reading-tools {margin-top:14px}
+  #root .lab-reading-foot {align-items:flex-start;flex-wrap:wrap;gap:4px 12px}
+  #root .lab-reading-result {gap:8px}
+}
+@media(max-width:520px) {
+  #root .reading-page {padding-inline:16px}
+  #root .lab-reading-head {flex-wrap:wrap;gap:3px;padding-bottom:11px}
+  #root .lab-reading-head h1 {font-size:24px}
+  #root .lab-reading-head p {margin-top:3px;font-size:12px!important}
+  #root .lab-reading-tools {gap:14px}
+  #root .lab-reading .lab-reading-result {grid-template-columns:auto minmax(0,1fr);padding-top:10px;gap:5px 8px}
+  #root .lab-reading-result .lab-text-action {grid-column:2;justify-self:start}
+  #root .lab-reading-result strong {font-size:16px}
+  #root .lab-reading-map .lab-map-letter {width:25px;height:25px;font-size:15px!important}
+}
+
+#root .phase4-lab-page.reading-page dialog:has(.lab-live-results) .phase4-console {
+  background:transparent; border:0; box-shadow:none; height:auto;
+}
+#root dialog:has(.lab-live-results) .phase4-console-head {justify-content:flex-end}
+#root dialog:has(.lab-live-results) .phase4-status {
+  display:flex;flex-wrap:wrap;gap:5px 10px;height:auto;min-height:36px;margin:12px 0 0;padding:9px;
+}
+#root .lab-reading .lab-reading-map .painted-road-node::after {
+  content:"";position:absolute;inset:-4px;border-radius:inherit;
+}

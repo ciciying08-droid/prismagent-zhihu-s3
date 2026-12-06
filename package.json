@@ -1,0 +1,31 @@
+{
+  "name": "prismagent",
+  "private": true,
+  "engines": {
+    "node": "24.x"
+  },
+  "workspaces": ["web", "worker", "packages/shared"],
+  "scripts": {
+    "dev": "concurrently --kill-others --names api,web \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:api": "wrangler dev -c worker/wrangler.jsonc --port 8787 --persist-to .wrangler/state --var MODEL_MODE:fake --var ZHIHU_MODE:fake",
+    "dev:web": "npm run dev -w web",
+    "preview": "npm run preview -w web",
+    "test": "npm run test:shared && npm run test:worker && npm run test:do",
+    "test:shared": "vitest run --config worker/vitest.shared.config.ts",
+    "test:worker": "vitest run --config worker/vitest.unit.config.ts --passWithNoTests",
+    "test:do": "vitest run --config worker/vitest.do.config.ts",
+    "test:e2e": "MODEL_MODE=fake ZHIHU_MODE=fake node worker/test/e2e/run.mjs",
+    "eval": "MODEL_MODE=fake ZHIHU_MODE=fake node scripts/eval/run.mjs",
+    "build": "npm run build -w @prism/shared && npm run build -w web && npm run build -w worker",
+    "deploy:preview": "node scripts/deploy/run.mjs --env preview",
+    "deploy:prod": "node scripts/deploy/run.mjs --env production",
+    "deploy:server": "node scripts/selfhost/deploy.mjs",
+    "test:selfhost": "node --test scripts/selfhost/test/*.test.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "concurrently": "10.0.7",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

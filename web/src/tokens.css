@@ -1,0 +1,143 @@
+/*
+ * PrismAgent 设计变量（按 PDF 青绿山水复刻；原 v3 淡紫）
+ * 依据：确认记录 V14（取代 Q10 的浅青主色），颜色取自 docx/prd/评审记录/设计稿/剖面与岔路_视觉稿v2.html。
+ * 调色只改这里，组件代码不写死颜色。
+ */
+:root {
+  color-scheme: light;
+
+  /* 基础面 */
+  --bg: #f6efe4; /* 页面 */
+  --surface: #faf6ee; /* 卡片、面板 */
+  --surface-solid: #faf6ee;
+  --surface-sunk: #edeee3; /* 浅紫底：层卡、当前判断条、表头 */
+  --surface-hover: #f2f1e6;
+  --surface-cell: #f7f4ec; /* 详情表格内容格、提示条 */
+  --surface-fixed: #eceadf; /* 固定条件标签 */
+  --glass-blur: 10px;
+  --line: #e4dccb;
+  --line-strong: #d2c4a2;
+  --line-faint: #efe9dc;
+  --scrim: rgb(20 40 30 / 0.22);
+  --shadow-sm: 0 1px 2px rgb(60 50 30 / 0.05);
+  --shadow-md: 0 10px 30px rgb(60 70 50 / 0.10);
+  --shadow-lg: 0 24px 60px rgb(40 50 35 / 0.16);
+
+  /* 文字 */
+  --ink: #1f2722;
+  --ink-2: #3c4640;
+  --muted: #6f766d;
+  --faint: #a3a597;
+
+  /* 主色：青绿。主按钮白字对比度约 6.5:1（C3 第 11 条要求不低于 4.5:1） */
+  --primary: #1f5a43;
+  --primary-hover: #174a37;
+  --primary-deep: #143d2c; /* 「确认」按钮 */
+  --primary-run: #1f5a43; /* 「运行实验」按钮 */
+  --primary-ink: #ffffff;
+  --primary-soft: #e2ece0;
+  --primary-line: #d3e0d1;
+  --primary-mid: #b6cbb8;
+  --primary-text: #1f5a43;
+  --primary-chip: #e2ece0; /* “刚更新”等小标签底色 */
+  --focus: #3c7a62;
+
+  /* 分叉图 */
+  --fork-line: #c9a866;
+  --fork-dot: #c59e50;
+  --fork-now: #f2eddf;
+  --fork-road: #f1ebdc;
+  --fork-road-line: #dcc89a;
+
+  /* 对话 */
+  --bubble-user: #e2ece0;
+  --bubble-user-ink: var(--ink);
+
+  /* 三模块点缀色：只用在模块名称和图标上 */
+  --mod-explore: #1f5a43;
+  --mod-fork: #1f5a43;
+  --mod-time: #b08a45;
+
+  /* 节点类型（圆点与标签文字） */
+  --node-path: #1f5a43;
+  --node-reason: #3c7a62;
+  --node-blind: #b5563a;
+  --node-trial: #3c8a68;
+  --node-user: #3c4640;
+  --node-ref: #b08a45;
+
+  /* 地层柱：五层渐变，上浅下深（左面 a→b，右面 b→c） */
+  --geo-top-a: #faf8f3;
+  --geo-top-b: #efeadf;
+  --geo-top-line: #e9e3d5;
+  --geo-1a: #f5f1e9;
+  --geo-1b: #ebe5d8;
+  --geo-1c: #d2cdc3;
+  --geo-2a: #ebe6d9;
+  --geo-2b: #e1d9c6;
+  --geo-2c: #bbcbc3;
+  --geo-3a: #e1d9c8;
+  --geo-3b: #bfd5ca;
+  --geo-3c: #acbfb6;
+  --geo-4a: #d9d0ba;
+  --geo-4b: #b4ccc0;
+  --geo-4c: #a3b8ae;
+  --geo-5a: #bad0c5;
+  --geo-5b: #aac4b7;
+  --geo-5c: #99b1a5;
+  --geo-edge: #cdbb8c;
+  --geo-dash: #c9a866;
+  --geo-pin: #c59e50;
+  --geo-pin-on: #1f5a43;
+  --topo-line: #ddd2b8;
+
+  /* 地层（手机列表、旧版画板兼容） */
+  --stratum-top: #eef2e8;
+  --stratum-mid: #e6ede1;
+  --stratum-deep: #dde7da;
+  --stratum-line: #d3e0d1;
+  --edge: #c9a866;
+
+  /* 状态 */
+  --ok: #2f7d5c;
+  --ok-bg: #e2ece0;
+  --ok-ink: #1f5a43;
+  --bad: #b5563a;
+  --bad-bg: #f6e3da;
+  --bad-ink: #94402a;
+  --unknown: #959886;
+  --unknown-dot: #c8c7b5;
+  --unknown-bg: #efece2;
+  --warn: #8a5a00;
+  --warn-bg: #fff3dd;
+  --updated: #1f5a43;
+  --updated-bg: #e2ece0;
+  --pending-line: #d2c4a2; /* “待补充”灰色虚线卡片 */
+  --pending-bg: #f8f4eb;
+
+  /* 字体与字号 */
+  --font-sans: 'PingFang SC', 'HarmonyOS Sans SC', 'Noto Sans SC', 'Microsoft YaHei',
+    system-ui, -apple-system, sans-serif;
+  --font-serif: 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', 'STSong', 'SimSun', serif;
+  --fs-xs: 12px;
+  --fs-sm: 14px; /* 正文下限 14px，辅助文字下限 12px（M6） */
+  --fs-md: 15px;
+  --fs-lg: 17px;
+  --fs-xl: 20px;
+  --fs-h2: 22px; /* 详情、变量控制台标题 */
+  --fs-hero: 38px; /* 工作页大标题（V14 对 C2 的例外） */
+  --fs-judge: 22px;
+  --fs-greet: 34px;
+
+  /* 尺寸与节奏 */
+  --bar-h: 56px;
+  --col: 720px;
+  --page-w: 1120px; /* 剖面与岔路内容区，1280 宽时左右各留约 80px（M6） */
+  --geo-s: 1.15; /* 桌面端地层柱与层卡的放大比例（M6） */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 14px;
+  --r-panel: 18px;
+  --r-pill: 999px;
+  --ease: cubic-bezier(0.25, 0.8, 0.25, 1);
+}

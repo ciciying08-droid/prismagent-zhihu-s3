@@ -1,0 +1,26 @@
+# 追加到 /home/admin/xinshi-crm-r5/invite-entry/Caddyfile 末尾。
+# TLS 写法须与同文件 crm.dayjufen.top、bench.dayjufen.top 两个站点块保持一致（TLS-ALPN，禁用 HTTP 挑战）；
+# 如果那两个站点把这些写在全局选项里，这里的 tls 块可以删掉。
+prism.dayjufen.top {
+	tls {
+		issuer acme {
+			disable_http_challenge
+		}
+	}
+
+	# 运行器（workerd）已按 Accept-Encoding 压缩静态资源，这里不加 encode，SSE 也不会被压缩缓冲。
+	reverse_proxy 127.0.0.1:8788 {
+		# SSE：每个分块立即下发
+		flush_interval -1
+		transport http {
+			dial_timeout 3s
+			# 事项与工作区订阅是长连接，服务端约 5 分钟空闲关闭；读超时放宽到 15 分钟
+			read_timeout 15m
+			write_timeout 15m
+			keepalive 2m
+		}
+		# 运行器重启的几秒内返回 502/503，最多重试 5 秒
+		lb_try_duration 5s
+		lb_try_interval 250ms
+	}
+}

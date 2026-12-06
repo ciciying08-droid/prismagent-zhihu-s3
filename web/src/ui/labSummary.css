@@ -1,0 +1,31 @@
+#root .phase4-status.prism-lab-changes {
+  height: auto;
+  min-height: 42px;
+  flex-wrap: wrap;
+}
+
+#root .phase4-status .phase4-status-value {
+  flex: 1 1 14rem;
+  overflow: visible;
+}
+
+#root .phase4-status .phase4-status-tick {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+
+#root .phase4-status .phase4-status-tick :is(strong, span),
+#root .phase4-status .phase4-status-result {
+  display: inline;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 620px) {
+  #root .phase4-status .phase4-status-value {
+    order: 1;
+    flex-basis: 100%;
+  }
+}

@@ -1,0 +1,26 @@
+# System and editor files
+.DS_Store
+.vscode/
+.idea/
+
+# Dependencies and generated output
+node_modules/
+/npm/
+web/dist/
+worker/dist/
+coverage/
+*.tsbuildinfo
+web/test-results/
+.wrangler/
+
+# Local credentials and environment files
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+*.pem
+secrets.env
+*.secrets.env
+
+# Local project instructions
+/AGENTS.md

@@ -1,0 +1,11 @@
+# 每日一致性快照：短暂停止 prismagent，整目录复制 /var/lib/prismagent，再启动；之后在服务运行时校验、压缩、清理。
+[Unit]
+Description=PrismAgent daily data snapshot
+After=prismagent.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/prismagent/current/deploy/remote.sh backup
+Nice=10
+IOSchedulingClass=idle
+SyslogIdentifier=prismagent-backup

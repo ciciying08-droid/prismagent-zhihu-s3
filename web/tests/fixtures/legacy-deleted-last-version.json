@@ -1,0 +1,92 @@
+{
+  "format": "PrismAgent.local-backup",
+  "version": 1,
+  "exportedAt": "2026-11-01T00:00:00.000Z",
+  "data": {
+    "revision": 4,
+    "matters": [
+      {
+        "id": "f54a8368-8aef-4411-8cde-bd3312956a29",
+        "seq": 2,
+        "topic": "旧版草稿正文",
+        "scenario": "research",
+        "updated": 1793491200000,
+        "draft": false,
+        "known": {
+          "topic": "旧版草稿正文"
+        },
+        "profiles": [],
+        "dialogue": [],
+        "messages": [
+          {
+            "id": "7cae01f5-79f3-418e-9a42-7dea9d199e8f",
+            "role": "user",
+            "kind": "answer",
+            "text": "旧版草稿正文",
+            "done": true
+          },
+          {
+            "id": "9dbf144b-a449-4061-a3f4-368a9155070b",
+            "role": "ai",
+            "kind": "intro",
+            "text": "",
+            "done": false
+          },
+          {
+            "id": "8cc34d4e-d2ef-4a68-bde6-971365a07328",
+            "role": "ai",
+            "kind": "question",
+            "text": "",
+            "done": false,
+            "slot": "routes",
+            "why": "确定比较对象，后面的条件才能对应到具体的路。",
+            "options": {
+              "multi": true,
+              "items": [
+                {
+                  "text": "做问卷，直接收集同学的回答"
+                },
+                {
+                  "text": "用公开数据回答已有问题"
+                },
+                {
+                  "text": "我还想梳理一下选项",
+                  "alone": true
+                }
+              ]
+            }
+          }
+        ],
+        "allowance": 20,
+        "loss": "",
+        "clues": [],
+        "cursor": 0,
+        "generating": false,
+        "status": "",
+        "routes": [],
+        "conditions": [],
+        "facts": {},
+        "labReady": false,
+        "values": {},
+        "metrics": {
+          "collect": null,
+          "analyze": null,
+          "write": null
+        },
+        "reasons": [],
+        "seen": [],
+        "pins": [],
+        "corrections": [],
+        "audit": [],
+        "references": [],
+        "versionCount": 1,
+        "returnFromLab": false,
+        "boardCarry": []
+      }
+    ],
+    "profiles": [],
+    "versions": []
+  },
+  "pending": {},
+  "background": null
+}
