@@ -287,6 +287,17 @@ function comparisonText(value:unknown):string[] {
   }).filter(text=>!['暂无记录','待补充该方案的潜在收益。','缺少已确认的实际风险资料。','还没有与方案关联的条件。'].includes(text))
 }
 
+export function duplicateScenarioNotice(
+  pins: {name?: string; controlValues?: Record<string, unknown>}[],
+  variables: {id: string}[],
+  values: Record<string, unknown>,
+) {
+  const key = (source: Record<string, unknown>) => JSON.stringify(variables.map(variable => source[variable.id] ?? null))
+  const current = key(values)
+  const duplicate = pins.find(pin => pin.controlValues && key(pin.controlValues) === current)
+  return duplicate && `当前变量与「${duplicate.name || '已保存情景'}」相同。可以先调整变量再保存。`
+}
+
 export function LedgerCompareTable({H,columns,scenario}:Pick<Runtime,'H'> & {columns:CompareColumn[];scenario:boolean}){
   const fields = scenario ? [['变量取值','inputs'],...compareFields] : compareFields
   const seen=columns.map(()=>new Set<string>())

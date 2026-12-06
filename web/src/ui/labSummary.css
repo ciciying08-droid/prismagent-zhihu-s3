@@ -29,3 +29,6 @@
     flex-basis: 100%;
   }
 }
+
+.v2-lab-same { display:inline-block; margin:0 0 6px; padding:1px 8px; border-radius:999px; background:#eef0ea; color:var(--ink-3,#6b6f66); font-size:12px; }
+.v2-lab-same-notice { margin:0 0 10px; padding:8px 12px; border-radius:8px; background:#f6f1e4; color:var(--ink-2); font-size:14px; }

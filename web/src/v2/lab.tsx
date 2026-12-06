@@ -1,4 +1,4 @@
-import { ConditionLedger, LedgerCompareTable, LedgerReasonEdit, RouteLedger, TopicBasisBanner } from '../ui/ledger'
+import { ConditionLedger, LedgerCompareTable, LedgerReasonEdit, RouteLedger, TopicBasisBanner, duplicateScenarioNotice } from '../ui/ledger'
 /**
  * 认知岔路实验室界面。
  * 来源：队友 v2 修改版（docx/prd/椰椰稿/prismagent-v2(1).html）中直接写入打包文件的代码，2026-11-26 迁入源码。
@@ -507,17 +507,11 @@ export function V2LabComparison({matter,scenario,plans,variables,values,active}:
       V2El("p",{className:"v2-lab-empty"},"选择两到三个"+(mode==="plans"?"方案":"情景")+"后开始对照。"));
 }
 
-export function V2LabSameScenario(pins: any[],variables: any[],values: any) {
-  const key=(source: any)=>JSON.stringify(variables.map((variable: any)=>source?.[variable.id]??null));
-  const current=key(values);
-  return pins.find((pin: any)=>pin.controlValues && key(pin.controlValues)===current);
-}
-
 export function V2LabSaveDialog({archive,close,matter,flush,variables=[],values={}}: any) {
   const {run}=E();
   const [name,setName]=l.useState(V2LabScenarioName(matter.pins));
   const [busy,setBusy]=l.useState(false);
-  const same=archive?undefined:V2LabSameScenario(matter.pins,variables,values);
+  const same=archive?undefined:duplicateScenarioNotice(matter.pins,variables,values);
   async function save(event: any) {
     event.preventDefault();
     if (busy||!name.trim()) return;
@@ -530,7 +524,7 @@ export function V2LabSaveDialog({archive,close,matter,flush,variables=[],values=
   return V2El(LabDialog,{title:archive?"存入认知时间机器":"保存实验情景",close},
     V2El("form",{className:"v2-lab-save-form",onSubmit:save},
       V2El("p",{className:"v2-lab-muted"},archive?"将当前变量、道路结果和背景存为可回看的实验记录。":"记录此刻的变量和道路结果，供情景对照使用。"),
-      same&&V2El("p",{className:"v2-lab-same-notice",role:"note"},"当前变量与「"+(same.name||"已保存情景")+"」相同，保存后对比看不出差别。可以先调整变量再保存。"),
+      same&&V2El("p",{className:"v2-lab-same-notice",role:"note"},same),
       V2El("label",null,"情景名称",V2El("input",{value:name,maxLength:70,required:true,autoFocus:true,onChange:(event: any)=>setName(event.target.value)})),
       V2El("div",{className:"v2-lab-dialog-actions"},
         V2El("button",{type:"button",className:"v2-secondary",onClick:close},"取消"),

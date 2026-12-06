@@ -2,6 +2,7 @@ import type { ComponentType, ReactNode, Ref } from 'react'
 import type { Note, OfflineReason, PlanReview } from '../domain/types'
 import { useV2Session } from '../ui/context'
 import '../ui/labActions.css'
+import '../ui/labSummary.css'
 
 type ReadingContext = {
   changedVariable?: string | null

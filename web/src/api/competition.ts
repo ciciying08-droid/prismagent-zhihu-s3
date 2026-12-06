@@ -1,4 +1,4 @@
-export { ConditionLedger, LedgerCompareTable, LedgerNotebookReasons, LedgerReasonEdit, RouteLedger, Thinking, TopicBasisBanner, TopicChangeChoices, withThinking } from '../ui/ledger'
+export { ConditionLedger, LedgerCompareTable, LedgerNotebookReasons, LedgerReasonEdit, RouteLedger, Thinking, TopicBasisBanner, TopicChangeChoices, duplicateScenarioNotice, withThinking } from '../ui/ledger'
 import type { ConditionSuggestions } from './conditionView'
 export { presentLabConditions } from './conditionView'
 export { V2LabPlans,V2LabMakePin } from '@prism/shared/domain/lab'

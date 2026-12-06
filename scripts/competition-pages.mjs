@@ -116,6 +116,11 @@ export function connect(ui, adapter, mobile = false) {
       ['onClick:adjust},H(Icon,{name:"sliders",size:17}),adjustLabel),',
        '"aria-label":suggestions?adjustLabel+"，"+suggestions:undefined,onClick:adjust},H(Icon,{name:"sliders",size:17}),suggestions?H("span",null,adjustLabel,H("small",null,"· "+suggestions)):adjustLabel),'],
     ]),
+    ['function jr({archive:e,close:t,matter:n,flush:r,onSaved}){',
+     'function jr({archive:e,close:t,matter:n,flush:r,onSaved,variables,values}){const same=e?undefined:duplicateScenarioNotice(n.pins,variables,values);'],
+    ['`记录此刻的变量和道路结果，供情景对照使用。`),H(`label`,null,`情景名称`',
+     '`记录此刻的变量和道路结果，供情景对照使用。`),same&&H("p",{className:"v2-lab-same-notice",role:"note"},same),H(`label`,null,`情景名称`'],
+    ['flush:M,matter:e,onSaved:', 'flush:M,matter:e,variables:D,values:O,onSaved:'],
     ['const [othersOpen,setOthersOpen]=y.useState(false);',
      'const [othersOpen,setOthersOpen]=y.useState(()=>variables.some(variable=>variable.custom));'],
     ['const perTab=kind=>other.filter(variable=>(variable.kind==="constraint"||!!variable.locked)===(kind==="constraints"));',
@@ -341,7 +346,7 @@ export function connect(ui, adapter, mobile = false) {
   if(compareStart<0||compareEnd<0)throw Error('Unexpected comparison table integration point')
   ui=ui.slice(0,compareStart)+'function Or({columns:e,scenario:t=!1}){return H(LedgerCompareTable,{H,columns:e,scenario:t})}'+ui.slice(compareEnd)
   for (const [from,to] of edits) ui = replaceOnce(ui,from,to)
-  return `import {createCompetitionClient,observeWorkspace,commandRevision,labGuide,uid,onlineDataPanel,useOnlineExperimentRecords,waitForReview,waitForMatterSeq,exampleWeeks,filterQuestionOptions,boardLimitText,canGenerateBoard,hasCurrentBoard,missingCoreSlots,progress,isPending,layerOf,pendingSlotOf,evidenceRelation,evidenceLimitation,EVIDENCE_FOLD,EvidenceComparison,savedEvidenceComparison,BoardWaitLayer,lockedLayers,LOCK_HINT,presentLabConditions,RouteLedger,ConditionLedger,LedgerCompareTable,LedgerNotebookReasons,LedgerReasonEdit,TopicBasisBanner,TopicChangeChoices,withThinking,V2LabPlans} from "./${adapter}";\nconst competition=createCompetitionClient();
+  return `import {createCompetitionClient,observeWorkspace,commandRevision,labGuide,uid,onlineDataPanel,useOnlineExperimentRecords,waitForReview,waitForMatterSeq,exampleWeeks,filterQuestionOptions,boardLimitText,canGenerateBoard,hasCurrentBoard,missingCoreSlots,progress,isPending,layerOf,pendingSlotOf,evidenceRelation,evidenceLimitation,EVIDENCE_FOLD,EvidenceComparison,savedEvidenceComparison,BoardWaitLayer,lockedLayers,LOCK_HINT,presentLabConditions,RouteLedger,ConditionLedger,LedgerCompareTable,LedgerNotebookReasons,LedgerReasonEdit,TopicBasisBanner,TopicChangeChoices,duplicateScenarioNotice,withThinking,V2LabPlans} from "./${adapter}";\nconst competition=createCompetitionClient();
 function filteredReviewData(matter) {
   const data=matter.geoV2?.annotations?.[reviewKey]?.review ?? {};
   if(!data.premises?.length) return data;
