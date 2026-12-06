@@ -308,10 +308,16 @@ export function LedgerCompareTable({H,columns,scenario}:Pick<Runtime,'H'> & {col
     if (lines.length<2) return lines[0]
     return H('ul',null,...lines.map(line=>H('li',{key:line},line)))
   }
-  return H('div',{className:'v2-lab-table-wrap',tabIndex:0,'aria-label':scenario?'实验情景横向对照':'方案横向对照'},
+  const allSame=scenario && rows.length>0 && rows.every(row=>row.same)
+  const table=H('div',{className:'v2-lab-table-wrap',tabIndex:0,'aria-label':scenario?'实验情景横向对照':'方案横向对照'},
     H('table',{className:'v2-lab-table'},H('thead',null,H('tr',null,H('th',{scope:'col'},'比较维度'),
       ...columns.map(c=>H('th',{key:c.id,scope:'col'},c.name)))),
     H('tbody',null,...rows.map(row=>H('tr',{key:row.field},H('th',{scope:'row'},row.label),
-      ...(row.same?[H('td',{key:'shared',colSpan:columns.length},list(row.cells[0]))]
+      ...(row.same?[H('td',{key:'shared',colSpan:columns.length},
+        H('span',{className:'v2-lab-same'},'各情景相同'),list(row.cells[0]))]
         : row.cells.map((cell,i)=>H('td',{key:columns[i].id},list(cell)))))))))
+  if (!allSame) return table
+  return H('div',null,
+    H('p',{className:'v2-lab-same-notice',role:'note'},'所选情景的变量和结果完全相同。调整变量后再保存，才能看到差异。'),
+    table)
 }

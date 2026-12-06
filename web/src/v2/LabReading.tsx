@@ -97,6 +97,8 @@ export function LabReading({
           </button>
           <button type="button" className="lab-text-action" ref={compareRef} onClick={compare}>查看情景对比</button>
         </div>
+        {suggestionCount > 0 && <button type="button" className="lab-text-action lab-suggestion-hint" onClick={adjust}>
+          对话里提到的 {suggestionCount} 个条件可以一键加入 <span aria-hidden="true">→</span></button>}
       </section>
       <section className="lab-reading-plate" aria-label="当前决策路径与推演">
         <div className="lab-reading-map">{graphic}</div>

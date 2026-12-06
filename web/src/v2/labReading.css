@@ -61,6 +61,7 @@
   background:var(--reading-ink); border-color:transparent; color:var(--pdf-paper,#fbf8ef);
 }
 #root .lab-reading-tools {margin-top:clamp(20px,3.3vh,38px); flex-wrap:wrap;gap:12px 22px}
+#root .lab-suggestion-hint {display:block;margin-top:10px;font-size:14px;color:var(--primary-deep,#2f5a4a)}
 #root .lab-reading .lab-adjust {
   display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:43px;
   border:1px solid transparent; border-radius:6px; padding:9px 18px; margin:0;
