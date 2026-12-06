@@ -96,6 +96,10 @@ function ledgerDialogueEdits(mobile) {
 
 export function connect(ui, adapter, mobile = false) {
   ui = wireEvidenceComparison(ui)
+  const profileExperimentsStart = ui.indexOf('function PrismExperimentContents(')
+  const profileExperimentsEnd = ui.indexOf('function hn(', profileExperimentsStart)
+  if (profileExperimentsStart < 0 || profileExperimentsEnd < 0) throw Error('Unexpected profile experiment integration point')
+  ui = ui.slice(0, profileExperimentsStart) + ui.slice(profileExperimentsEnd)
   const edits = [
     ['{api:Wt}', '{api:competition}'],
     ...boardWaitEdits(mobile),
@@ -323,7 +327,19 @@ export function connect(ui, adapter, mobile = false) {
     ['y.useState(e==="theme"?"data":e)','y.useState(e==="theme"||e==="api"?"data":e)'],
     ['c===`api`&&H(PrismPersonalAPI.ModelSettings,','c===`data`&&H("div",{style:{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,22rem),1fr))",gap:"24px",alignItems:"start"}},H(PrismPersonalAPI.ModelSettings,'],
     ['}),c===`data`&&H(y.Fragment,null,H(PrismMotionPicker,{settings:i,onChange:f}),H(mn))','}),H(onlineDataPanel,{React:y,H,api:competition,notify}))'],
-    ['H(PrismExperiments),H("details"','H(CompetitionExperiments),H("details"'],
+    ['{id:`assets`,label:`实验记录`,icon:`fork`}', '{id:`assets`,label:`认知资产`,icon:`strata`}'],
+    ['管理会在决策中复用的背景、线索和实验记录。', '管理会在决策中复用的背景与线索。'],
+    ['c===`assets`&&H(y.Fragment,null,H(PrismExperiments),H("details",{className:"prism-profile-assets"},H("summary",null,"全部认知资产"),H(wn,',
+     'c===`assets`&&H(wn,'],
+    ['n({type:`profileRemoveReflection`,id:e})}))),c===', 'n({type:`profileRemoveReflection`,id:e})}),c==='],
+    ['E=w.filter(e=>{if(a!==`all`&&e.kind!==a)', 'E=w.filter(e=>{if(e.kind===`scenario`||a!==`all`&&e.kind!==a)'],
+    ['[{id:`all`,label:`全部`},...yn].map', '[{id:`all`,label:`全部`},...yn.filter(item=>item.id!==`scenario`)].map'],
+    ['查找你在决策、勘探和实验中留下的记录。', '查找你在决策和勘探中留下的记录。'],
+    ['搜索事项、线索、变量或情景', '搜索事项、线索或变量'],
+    ['试试决策主题、情景名称或其他关键字。', '试试决策主题、线索或其他关键字。'],
+    ['保存一项判断、勘探线索或实验情景后，可在这里集中回看。', '保存判断或勘探线索后，可以在这里回看。'],
+    ['function Ci(){let[,e,t,n,r]=location.hash.split(`/`)',
+     'function Ci(){if(location.hash==="#/profile/assets")history.replaceState(history.state,"","#/time/experiments");let[,e,t,n,r]=location.hash.split(`/`)'],
     ['function TimeArchivedScenarios({archives,pinned,openScenario,openMatter,remove})',
      'function TimeArchivedScenarios({archives,pinned,loading,failed,retry,openScenario,openMatter,remove})'],
     ['    !archives.length&&!pinned.length&&H("p",{className:"empty"},"在实验室保存实验情景后，可以在这里回看。"),',
@@ -390,26 +406,6 @@ ${mobile ? '' : `function UnassociatedReasons({reasons}) {
     H("summary",null,"AI 整理"+(note.turn?" · 第 "+note.turn+" 轮":source?" · 开场":"")),
     source&&H("p",null,source.text)));
 }
-function CompetitionExperiments(){
-  const {view,open}=S();
-  const [selected,select]=y.useState(null);
-  const {records,loading,failed,retry}=useExperimentRecords(y,competition,view.state);
-  const key=record=>record.matter+"/"+record.id;
-  const active=records.find(record=>key(record)===selected);
-  const available=active&&view.state.matters.some(row=>row.id===active.matter);
-  return H("section",{className:"prism-profile-experiments"},H("h2",null,"实验记录"),
-    loading&&H("p",{role:"status"},"正在读取实验记录…"),
-    failed&&H("div",{role:"status"},H("p",null,"部分实验记录暂时无法读取。"),
-      H("button",{type:"button",className:"v2-secondary",onClick:retry},"重新读取")),
-    !loading&&!failed&&!records.length&&H("p",null,"在岔路实验室保存的情景会出现在这里。"),
-    records.map(record=>H("article",{key:key(record),className:"record"},
-      H("small",null,Vr(record.time)),H("h3",null,record.name||"已保存情景"),H("p",null,record.topic),
-      H("button",{type:"button",className:"v2-secondary",onClick:()=>select(key(record))},"查看实验情景"))),
-    active&&H(Gt,{title:active.name||"已保存情景",mode:"prism-drawer prism-compare-drawer",close:()=>select(null)},
-      H(PrismExperimentContents,{record:active}),
-      available&&H("button",{type:"button",className:"v2-secondary",onClick:()=>open(active.matter,"lab")},"打开原实验")));
-}
-
 function EvidenceFold({rows,target,keepVisible}){
   const [open,setOpen]=y.useState(false);
   const shown=rows.filter((row,index)=>index<EVIDENCE_FOLD||row.key===keepVisible);

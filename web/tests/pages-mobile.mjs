@@ -505,8 +505,7 @@ async function checkPersonalCenter(browser, origin, mobile) {
     await page.getByRole('heading', { name: '个人中心', exact: true }).waitFor()
     const profileNav = page.getByRole('navigation', { name: '个人中心导航' })
     const panel = page.locator('.v2-profile-panel')
-    await profileNav.getByRole('button', { name: '实验记录', exact: true }).click()
-    await panel.getByText('在岔路实验室保存的情景会出现在这里。', { exact: true }).waitFor()
+    assert.equal(await profileNav.getByRole('button', { name: '实验记录', exact: true }).count(), 0)
 
     const guide = scenarioGuides.research
     const seed = await page.evaluate(async ({ requestIds, topic, conditionLabel }) => {
@@ -563,16 +562,8 @@ async function checkPersonalCenter(browser, origin, mobile) {
       return { id, taskId: saved.taskId, archiveId: archived.archiveId }
     }, { requestIds: Array.from({ length: 7 }, () => uid()), topic: guide.prompt, conditionLabel: guide.conditions[0].label })
     assert.ok(seed.taskId && seed.archiveId, JSON.stringify(seed))
-    await page.reload()
-    await profileNav.getByRole('button', { name: '实验记录', exact: true }).click()
-    for (const name of ['待核对样本渠道', '已归档的样本方案']) {
-      const card = panel.locator('.record').filter({ has: page.getByRole('heading', { name, exact: true }) })
-      await card.getByRole('button', { name: '查看实验情景', exact: true }).click()
-      const record = page.getByRole('dialog', { name, exact: true })
-      await record.getByRole('listitem').filter({ hasText: guide.conditions[0].label }).first().waitFor()
-      await record.getByRole('button', { name: '关闭', exact: true }).click()
-    }
-    await page.goto(origin + '/#/time/experiments')
+    await page.goto(origin + '/#/profile/assets')
+    await page.waitForURL('**/#/time/experiments')
     const scenarioList = page.getByRole('region', { name: '存入时间机器的实验情景' })
     for (const name of ['待核对样本渠道', '已归档的样本方案']) {
       const card = scenarioList.locator('article').filter({ has: page.getByRole('heading', { name, exact: true }) })
@@ -583,9 +574,11 @@ async function checkPersonalCenter(browser, origin, mobile) {
       await detail.getByRole('button', { name: '← 返回决策情景对比', exact: true }).click()
     }
     await page.goto(origin + '/#/profile')
-    await profileNav.getByRole('button', { name: '实验记录', exact: true }).click()
-    await panel.getByText('全部认知资产', { exact: true }).click()
+    await profileNav.getByRole('button', { name: '认知资产', exact: true }).click()
     await panel.getByRole('heading', { name: '我的认知资产', exact: true }).waitFor()
+    assert.equal(await panel.getByRole('button', { name: '实验情景', exact: true }).count(), 0)
+    assert.equal(await panel.locator('[data-kind=scenario]').count(), 0)
+    assert.equal(await panel.getByText('已归档的样本方案', { exact: true }).count(), 0)
 
     await profileNav.getByRole('button', { name: '个性化设置', exact: true }).click()
     await panel.getByRole('heading', { name: '数据管理', exact: true }).waitFor()
@@ -594,7 +587,7 @@ async function checkPersonalCenter(browser, origin, mobile) {
     assert.equal(await panel.getByText('动效强度', { exact: true }).count(), 0)
     await page.goto(origin + '/#/profile/api')
     await panel.getByRole('heading', { name: '自定义 API', exact: true }).waitFor()
-    console.log('PASS ' + viewport.width + 'px profile settings and experiment records in profile and time machine')
+    console.log('PASS ' + viewport.width + 'px profile assets and consolidated experiment records in time machine')
 
     await page.goto(origin + '/#/m/' + seed.id + '/lab')
     const adjust = page.locator('button.lab-adjust')

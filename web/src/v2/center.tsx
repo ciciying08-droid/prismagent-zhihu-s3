@@ -265,7 +265,7 @@ export function V2ProfileCenter({initialTab="profile"}: any) {
     V2El("header",{className:"v2-profile-head"},
       V2El("div",null,V2El("p",{className:"v2-section-tag"},V2El(V2Glyph,{name:"person",size:18}),"我的空间"),
         V2El("h1",{id:"v2-profile-title"},"个人中心"),
-        V2El("p",null,"管理会在决策中复用的背景、线索和实验记录。")),
+        V2El("p",null,"管理会在决策中复用的背景与线索。")),
       V2El("div",{className:"v2-profile-overview","aria-label":"个人中心概览"},
         V2El("span",null,V2El("strong",null,profileCount),"条档案"),
         V2El("span",null,V2El("strong",null,assetCount),"条已保存判断"),
@@ -510,7 +510,8 @@ export function V2ProfileAssets({state,openAsset,onSaveReflection,onDeleteReflec
   const searchInput=l.useRef<any>(null);
   const headingId=l.useId();
   const all=l.useMemo(()=>V2CollectProfileAssets(state,view.scenarios,m),[state,view.scenarios,m]);
-  const sorted=[...all].sort((a: any,b: any)=>(b.sortAt??0)-(a.sortAt??0));
+  const assetKinds=V2AssetKinds.filter(item=>item.id!=="scenario");
+  const sorted=all.filter(asset=>asset.kind!=="scenario").sort((a: any,b: any)=>(b.sortAt??0)-(a.sortAt??0));
   const words=query.trim().normalize("NFKC").toLocaleLowerCase("zh-CN").split(/\s+/).filter(Boolean);
   const matching=sorted.filter((asset: any)=>{
     if(kind!=="all"&&asset.kind!==kind) return false;
@@ -521,8 +522,8 @@ export function V2ProfileAssets({state,openAsset,onSaveReflection,onDeleteReflec
       id:"version:"+version.id,matter:version.matter,version:version.id,topic:version.topic,
       label:version.topic+(version.number?" · 版本 "+version.number:""),
     }));
-  const active=V2AssetKinds.find((item: any)=>item.id===kind);
-  const visibleGroups=(active?[active]:V2AssetKinds).map((group: any)=>({ ...group,items:matching.filter((item: any)=>item.kind===group.id) }));
+  const active=assetKinds.find((item: any)=>item.id===kind);
+  const visibleGroups=(active?[active]:assetKinds).map((group: any)=>({ ...group,items:matching.filter((item: any)=>item.kind===group.id) }));
   function beginReflection(entry: any=null) {
     setKind("reflection");
     setQuery("");
@@ -548,18 +549,18 @@ export function V2ProfileAssets({state,openAsset,onSaveReflection,onDeleteReflec
   return V2El("section",{className:"v2-assets","aria-labelledby":headingId},
     V2El("header",{className:"v2-assets-header"},
       V2El("div",null,V2El("h2",{id:headingId},"我的认知资产"),
-        V2El("p",null,"查找你在决策、勘探和实验中留下的记录。")),
+        V2El("p",null,"查找你在决策和勘探中留下的记录。")),
       V2El("button",{className:"primary v2-main-button",ref:reflectionStart,onClick:()=>beginReflection(),disabled:!choices.length},
         V2El(V2Glyph,{name:"plus",size:16}),"追加反思")),
     V2El("div",{className:"v2-assets-toolbar"},
       V2El("div",{className:"v2-assets-search"},
         V2El("svg",{width:18,height:18,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:1.7,strokeLinecap:"round","aria-hidden":true},
           V2El("circle",{cx:10.5,cy:10.5,r:5.75}),V2El("path",{d:"m15 15 4.5 4.5"})),
-        V2El("input",{ref:searchInput,type:"search",value:query,"aria-label":"搜索认知资产",placeholder:"搜索事项、线索、变量或情景",
+        V2El("input",{ref:searchInput,type:"search",value:query,"aria-label":"搜索认知资产",placeholder:"搜索事项、线索或变量",
           onChange:(event: any)=>setQuery(event.target.value)}),
         query&&V2El("button",{type:"button",className:"v2-plain",onClick:()=>{setQuery("");searchInput.current?.focus();}},"清除搜索")),
       V2El("div",{className:"v2-assets-filters",role:"group","aria-label":"按资产类别筛选"},
-        [{id:"all",label:"全部"},...V2AssetKinds].map((group: any)=>V2El("button",{
+        [{id:"all",label:"全部"},...assetKinds].map((group: any)=>V2El("button",{
           key:group.id,type:"button","aria-pressed":group.id===kind,onClick:()=>setKind(group.id)
         },group.label)))),
     editor&&V2El(V2AssetReflectionEditor,{key:editor.entry?.id??"new",entry:editor.entry,choices,onClose:closeEditor,onSave:onSaveReflection}),
@@ -592,7 +593,7 @@ export function V2ProfileAssets({state,openAsset,onSaveReflection,onDeleteReflec
       : V2El("div",{className:"v2-assets-empty"},
         V2El(V2Glyph,{name:active?.icon??"strata",size:25}),
         V2El("h3",null,words.length?"没有匹配的资产":active?"还没有"+active.label:"还没有认知资产"),
-        V2El("p",null,words.length?"试试决策主题、情景名称或其他关键字。":active?.empty??"保存一项判断、勘探线索或实验情景后，可在这里集中回看。")),
+        V2El("p",null,words.length?"试试决策主题、线索或其他关键字。":active?.empty??"保存判断或勘探线索后，可以在这里回看。")),
     removing&&V2El(ue,{title:"删除这条反思？",close:()=>{if(!deleting)setRemoving(null);}},
       V2El("p",null,"删除后，这条反思将从本机记录中移除。"),
       deleteFailed&&V2El("p",{role:"alert"},"删除未完成，请重试。"),
