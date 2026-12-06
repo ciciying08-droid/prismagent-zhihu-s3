@@ -572,6 +572,18 @@ async function checkPersonalCenter(browser, origin, mobile) {
       await record.getByRole('listitem').filter({ hasText: guide.conditions[0].label }).first().waitFor()
       await record.getByRole('button', { name: '关闭', exact: true }).click()
     }
+    await page.goto(origin + '/#/time/experiments')
+    const scenarioList = page.getByRole('region', { name: '存入时间机器的实验情景' })
+    for (const name of ['待核对样本渠道', '已归档的样本方案']) {
+      const card = scenarioList.locator('article').filter({ has: page.getByRole('heading', { name, exact: true }) })
+      await card.getByRole('button', { name: '查看情景', exact: true }).click()
+      const detail = page.getByRole('region', { name: '决策情景对比', exact: true })
+      await detail.getByText('当时的变量', { exact: true }).click()
+      await detail.getByRole('listitem').filter({ hasText: guide.conditions[0].label }).first().waitFor()
+      await detail.getByRole('button', { name: '← 返回决策情景对比', exact: true }).click()
+    }
+    await page.goto(origin + '/#/profile')
+    await profileNav.getByRole('button', { name: '实验记录', exact: true }).click()
     await panel.getByText('全部认知资产', { exact: true }).click()
     await panel.getByRole('heading', { name: '我的认知资产', exact: true }).waitFor()
 
@@ -582,7 +594,7 @@ async function checkPersonalCenter(browser, origin, mobile) {
     assert.equal(await panel.getByText('动效强度', { exact: true }).count(), 0)
     await page.goto(origin + '/#/profile/api')
     await panel.getByRole('heading', { name: '自定义 API', exact: true }).waitFor()
-    console.log('PASS ' + viewport.width + 'px profile settings and online experiment records')
+    console.log('PASS ' + viewport.width + 'px profile settings and experiment records in profile and time machine')
 
     await page.goto(origin + '/#/m/' + seed.id + '/lab')
     const adjust = page.locator('button.lab-adjust')

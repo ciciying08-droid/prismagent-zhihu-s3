@@ -6,6 +6,7 @@ import { ConditionLedger, LedgerCompareTable, LedgerReasonEdit, RouteLedger, Top
  */
 import * as l from 'react'
 import type { LabVariableSpec } from '../domain/types'
+import { useExperimentRecords } from '../api/competition'
 import { Config as Ne } from '../features/Lab'
 import { Dialog as LabDialog } from '../ui/Dialog'
 import { useV2Session as E } from '../ui/context'
@@ -692,28 +693,32 @@ export function V2LabPage() {
 }
 
 export function V2LabArchives({focused}: any) {
-  const {view,run,open}=E();
+  const {view,api,run,open}=E();
   const [selected,setSelected]=l.useState(focused?.id??null);
   const [removing,setRemoving]=l.useState<any>(null);
-  const records=view.state.experiments??[];
+  const {records,loading,failed,retry}=useExperimentRecords(l,api,view.state);
+  const archivedIds=new Set((view.state.experiments as {id:string}[]|undefined)?.map(record=>record.id));
   l.useEffect(()=>{
-    if (!focused?.id) return;
+    if (!focused?.id || loading) return;
     const frame=requestAnimationFrame(()=>V2ProfileScrollTarget(document.querySelector('.v2-lab-archive[data-history-asset="'+CSS.escape(focused.id)+'"]')));
     return ()=>cancelAnimationFrame(frame);
-  },[focused]);
+  },[focused,loading]);
   return V2El("section",{className:"v2-lab-archives","aria-label":"存入时间机器的实验情景"},
-    !records.length&&V2El("p",{className:"v2-lab-empty"},"实验室中存入时间机器的情景会显示在这里。"),
+    loading&&V2El("p",{role:"status"},"正在读取实验情景…"),
+    failed&&V2El("div",{role:"status"},V2El("p",null,"部分实验情景暂时无法读取。"),
+      V2El("button",{type:"button",className:"v2-secondary",onClick:retry},"重新读取")),
+    !loading&&!failed&&!records.length&&V2El("p",{className:"v2-lab-empty"},"在实验室保存实验情景后，可以在这里回看。"),
     records.map((record: any,index: any)=>{
       const snapshot=V2LabSnapshot(record,index);
       const openDetails=selected===record.id;
       return V2El("article",{className:"v2-lab-archive",key:record.id,"data-history-asset":record.id},
         V2El("time",{dateTime:new Date(record.time).toISOString()},new Date(record.time).toLocaleDateString("zh-CN")),
-        V2El("h3",null,record.name),
+        V2El("h3",null,record.name||"已保存情景"),
         V2El("p",null,record.topic),
         V2El("div",{className:"v2-lab-archive-actions"},
           V2El("button",{className:"v2-secondary","aria-expanded":openDetails,onClick:()=>setSelected(openDetails?null:record.id)},openDetails?"收起情景":"查看情景"),
           view.state.matters.some((matter: any)=>matter.id===record.matter)&&V2El("button",{className:"v2-secondary",onClick:()=>open(record.matter,"lab")},"打开原事项"),
-          V2El("button",{className:"v2-plain",onClick:()=>setRemoving(record)},"移除存档")),
+          archivedIds.has(record.id)&&V2El("button",{className:"v2-plain",onClick:()=>setRemoving(record)},"移除存档")),
         openDetails&&V2El("div",{className:"v2-lab-archive-detail"},
           V2El("h4",null,"当时的变量"),
           V2El("ul",null,snapshot.inputs.map((input: any,index: any)=>V2El("li",{key:index},input))),

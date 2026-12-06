@@ -4,7 +4,7 @@ export { presentLabConditions } from './conditionView'
 export { V2LabPlans,V2LabMakePin } from '@prism/shared/domain/lab'
 // Adapter for the frozen competition artwork. Directory entries never stand in for an SSE snapshot.
 import { createRemoteClient } from './remote'
-import type { Command } from './client'
+import { isFullMatter, type AnyPrismClient, type ClientView, type Command } from './client'
 import type { Matter, Workspace, ScenarioGuide, LabCandidate, Pin } from '@prism/shared/domain/types'
 import { weeks } from '@prism/shared/domain/rules'
 import { uid } from '@prism/shared/domain/id'
@@ -112,15 +112,18 @@ export function createCompetitionClient() {
 }
 
 type ExperimentRecord = Pin & { matter: string; topic: string; time: number }
-type ExperimentClient = Pick<ReturnType<typeof createCompetitionClient>, 'watch'>
+type ExperimentClient = Pick<AnyPrismClient, 'watch'>
+type ExperimentMatter = Pick<Matter, 'id' | 'pins' | 'topic' | 'updated'>
 type ArchiveHooks = Pick<typeof import('react'), 'useEffect' | 'useState'>
 
-export function useOnlineExperimentRecords(React: ArchiveHooks, api: ExperimentClient, state: Workspace) {
+export function useExperimentRecords(React: ArchiveHooks, api: ExperimentClient, state: ClientView['state'], enabled = true) {
   const [attempt, setAttempt] = React.useState(0)
-  const [result, setResult] = React.useState<{ key: string; matters: Matter[]; failed: boolean }>()
-  // Directory rows do not contain snapshots; keep each lookup on the authenticated matter stream.
-  const key = JSON.stringify(state.matters.map(({ id, updated }) => [id, updated]))
+  const [result, setResult] = React.useState<{ key: string; matters: ExperimentMatter[]; failed: boolean }>()
+  // Offline rows already contain pins. Online directory entries need the authenticated matter stream.
+  const ids = state.matters.filter(row => !isFullMatter(row)).map(({ id, updated }) => [id, updated])
+  const key = JSON.stringify(ids)
   React.useEffect(() => {
+    if (!enabled || key === '[]') return
     const ctl = new AbortController()
     const ids = (JSON.parse(key) as [string, number][]).map(([id]) => id)
     async function readMatter(id: string) {
@@ -140,7 +143,7 @@ export function useOnlineExperimentRecords(React: ArchiveHooks, api: ExperimentC
       }
     }
     async function load() {
-      const matters: Matter[] = []
+      const matters: ExperimentMatter[] = []
       let failed = false
       for (let offset = 0; offset < ids.length && !ctl.signal.aborted; offset += 4) {
         const batch = await Promise.allSettled(ids.slice(offset, offset + 4).map(readMatter))
@@ -153,7 +156,7 @@ export function useOnlineExperimentRecords(React: ArchiveHooks, api: ExperimentC
     }
     void load()
     return () => ctl.abort()
-  }, [api, key, attempt])
+  }, [api, key, attempt, enabled])
 
   const loaded = result?.key === key ? result : undefined
   const records = new Map<string, ExperimentRecord>()
@@ -161,8 +164,9 @@ export function useOnlineExperimentRecords(React: ArchiveHooks, api: ExperimentC
     const id = record.matter + '/' + record.id
     if (!records.has(id)) records.set(id, record)
   }
-  for (const archive of state.experiments) add(archive)
-  for (const matter of loaded?.matters ?? []) {
+  for (const archive of (state.experiments ?? []) as ExperimentRecord[]) add(archive)
+  const localMatters = state.matters.filter(isFullMatter)
+  for (const matter of [...localMatters, ...(loaded?.matters ?? [])]) {
     for (const pin of matter.pins) add({ ...pin, matter: matter.id, topic: pin.topic || matter.topic, time: pin.time ?? matter.updated })
   }
   for (const version of state.versions) {
@@ -170,7 +174,7 @@ export function useOnlineExperimentRecords(React: ArchiveHooks, api: ExperimentC
   }
   return {
     records: [...records.values()].sort((a, b) => b.time - a.time),
-    loading: !loaded && state.matters.length > 0,
+    loading: enabled && !loaded && ids.length > 0,
     failed: loaded?.failed ?? false,
     retry: () => { setResult(undefined); setAttempt(value => value + 1) },
   }

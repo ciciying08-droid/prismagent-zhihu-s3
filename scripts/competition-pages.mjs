@@ -324,6 +324,22 @@ export function connect(ui, adapter, mobile = false) {
     ['c===`api`&&H(PrismPersonalAPI.ModelSettings,','c===`data`&&H("div",{style:{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,22rem),1fr))",gap:"24px",alignItems:"start"}},H(PrismPersonalAPI.ModelSettings,'],
     ['}),c===`data`&&H(y.Fragment,null,H(PrismMotionPicker,{settings:i,onChange:f}),H(mn))','}),H(onlineDataPanel,{React:y,H,api:competition,notify}))'],
     ['H(PrismExperiments),H("details"','H(CompetitionExperiments),H("details"'],
+    ['function TimeArchivedScenarios({archives,pinned,openScenario,openMatter,remove})',
+     'function TimeArchivedScenarios({archives,pinned,loading,failed,retry,openScenario,openMatter,remove})'],
+    ['    !archives.length&&!pinned.length&&H("p",{className:"empty"},"在实验室保存实验情景后，可以在这里回看。"),',
+     '    loading&&H("p",{className:"empty",role:"status"},"正在读取实验情景…"),\n' +
+     '    failed&&H("div",{role:"status"},H("p",null,"部分实验情景暂时无法读取。"),H("button",{type:"button",className:"v2-secondary",onClick:retry},"重新读取")),\n' +
+     '    !loading&&!failed&&!archives.length&&!pinned.length&&H("p",{className:"empty"},"在实验室保存实验情景后，可以在这里回看。"),'],
+    ['  const pinned=view.state.matters.flatMap(matter=>matter.pins.filter(pin=>pin.name&&pin.time&&pin.review&&!archivedIds.has(pin.id))\n' +
+     '    .map(pin=>({...pin,matter:matter.id,topic:pin.topic??matter.topic}))).sort((a,b)=>b.time-a.time);\n' +
+     '  const experiments=[...archives,...pinned];\n', ''],
+    ['  const versionOnPage=page&&versions.find(row=>row.id===page.id);',
+     '  const {records:experiments,loading,failed,retry}=useExperimentRecords(y,competition,view.state,tab==="experiments"||page?.type==="scenario");\n' +
+     '  const pinned=experiments.filter(row=>!archivedIds.has(row.id));\n' +
+     '  const versionOnPage=page&&versions.find(row=>row.id===page.id);'],
+    ['H(TimeArchivedScenarios,{archives,pinned,openScenario:', 'H(TimeArchivedScenarios,{archives,pinned,loading,failed,retry,openScenario:'],
+    ['H("h3",null,record.name),H("p",null,record.topic),\n        H("div",{className:"actions"},',
+     'H("h3",null,record.name||"已保存情景"),H("p",null,record.topic),\n        H("div",{className:"actions"},'],
     ['s=t?.[e.scenario],l=s?it(e,s):','s=Array.isArray(e.conditions)?t?.[e.scenario]:undefined,l=s?it(e,s):'],
     ['openAsset:r,appearance:i,home}=S()', 'openAsset:r,appearance:i,home,notify}=S()'],
     ['`浏览器本地数据`', '`匿名访客工作区`'],
@@ -346,7 +362,7 @@ export function connect(ui, adapter, mobile = false) {
   if(compareStart<0||compareEnd<0)throw Error('Unexpected comparison table integration point')
   ui=ui.slice(0,compareStart)+'function Or({columns:e,scenario:t=!1}){return H(LedgerCompareTable,{H,columns:e,scenario:t})}'+ui.slice(compareEnd)
   for (const [from,to] of edits) ui = replaceOnce(ui,from,to)
-  return `import {createCompetitionClient,observeWorkspace,commandRevision,labGuide,uid,onlineDataPanel,useOnlineExperimentRecords,waitForReview,waitForMatterSeq,exampleWeeks,filterQuestionOptions,boardLimitText,canGenerateBoard,hasCurrentBoard,missingCoreSlots,progress,isPending,layerOf,pendingSlotOf,evidenceRelation,evidenceLimitation,EVIDENCE_FOLD,EvidenceComparison,savedEvidenceComparison,BoardWaitLayer,lockedLayers,LOCK_HINT,presentLabConditions,RouteLedger,ConditionLedger,LedgerCompareTable,LedgerNotebookReasons,LedgerReasonEdit,TopicBasisBanner,TopicChangeChoices,duplicateScenarioNotice,withThinking,V2LabPlans} from "./${adapter}";\nconst competition=createCompetitionClient();
+  return `import {createCompetitionClient,observeWorkspace,commandRevision,labGuide,uid,onlineDataPanel,useExperimentRecords,waitForReview,waitForMatterSeq,exampleWeeks,filterQuestionOptions,boardLimitText,canGenerateBoard,hasCurrentBoard,missingCoreSlots,progress,isPending,layerOf,pendingSlotOf,evidenceRelation,evidenceLimitation,EVIDENCE_FOLD,EvidenceComparison,savedEvidenceComparison,BoardWaitLayer,lockedLayers,LOCK_HINT,presentLabConditions,RouteLedger,ConditionLedger,LedgerCompareTable,LedgerNotebookReasons,LedgerReasonEdit,TopicBasisBanner,TopicChangeChoices,duplicateScenarioNotice,withThinking,V2LabPlans} from "./${adapter}";\nconst competition=createCompetitionClient();
 function filteredReviewData(matter) {
   const data=matter.geoV2?.annotations?.[reviewKey]?.review ?? {};
   if(!data.premises?.length) return data;
@@ -377,7 +393,7 @@ ${mobile ? '' : `function UnassociatedReasons({reasons}) {
 function CompetitionExperiments(){
   const {view,open}=S();
   const [selected,select]=y.useState(null);
-  const {records,loading,failed,retry}=useOnlineExperimentRecords(y,competition,view.state);
+  const {records,loading,failed,retry}=useExperimentRecords(y,competition,view.state);
   const key=record=>record.matter+"/"+record.id;
   const active=records.find(record=>key(record)===selected);
   const available=active&&view.state.matters.some(row=>row.id===active.matter);
