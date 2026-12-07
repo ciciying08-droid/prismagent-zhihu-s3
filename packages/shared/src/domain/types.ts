@@ -483,6 +483,8 @@ export interface Script {
 }
 export interface OfflineWorkspace {
   demoFreeUsed?:number
+  /** 离线适配器把「确认过的变化类型」跟工作区一起保存。 */
+  changeConfirmations?: LocalChangeConfirmation[]
   revision: number
   matters: OfflineMatter[]
   versions: OfflineVersion[]
@@ -598,7 +600,6 @@ export interface LocalChangeConfirmation extends ChangeConfirmation {
 }
 
 export interface Workspace {
-  changeConfirmations?: LocalChangeConfirmation[]
   revision: number
   matters: MatterSummary[]
   versions: Version[]

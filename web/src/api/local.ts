@@ -1322,9 +1322,8 @@ export const localClient: PrismClient = {
       const b = m ? draftJudgment(m, scripts[m.scenario]) : s.versions.find(v => v.id === target)
       if (!a || !b) throw Error('对照记录不存在。')
       const diffs = changes(a, b)
-      const refs = m?.references.map(ref => ref.id)
-      if (comparisonSignature(diffs, refs) !== signature) throw Error('对照内容已变化，请查看最新差异。')
-      return { diffs, refs }
+      if (comparisonSignature(diffs) !== signature) throw Error('对照内容已变化，请查看最新差异。')
+      return { diffs }
     }
     if (action.type === 'explainChanges') {
       if (!action.authorized) throw Error('需要对此记录单独授权。')
@@ -1339,19 +1338,19 @@ export const localClient: PrismClient = {
       row.source === source && row.current === current && row.target === pairTarget
     let confirmations: ChangeConfirmation[] = []
     function readConfirmations(s: Workspace) {
-      const { diffs, refs } = readPair(s)
+      const { diffs } = readPair(s)
       confirmations = (s.changeConfirmations ?? []).filter(row => samePair(row) && diffs.some(diff =>
-        diff.id === row.id && comparisonSignature([diff], refs) === row.signature))
+        diff.id === row.id && comparisonSignature([diff]) === row.signature))
         .map(({ id, type }) => ({ id, type }))
     }
     if (action.type === 'confirmChange') {
       await transact(s => {
-        const { diffs, refs } = readPair(s)
+        const { diffs } = readPair(s)
         const diff = diffs.find(item => item.id === action.diffId)
         if (!diff) throw Error('对照内容已变化，请查看最新差异。')
         s.changeConfirmations = [
           ...(s.changeConfirmations ?? []).filter(row => !(samePair(row) && row.id === diff.id)),
-          { source, target: pairTarget, current, id: diff.id, type: action.classification, signature: comparisonSignature([diff], refs) },
+          { source, target: pairTarget, current, id: diff.id, type: action.classification, signature: comparisonSignature([diff]) },
         ]
         readConfirmations(s)
       })

@@ -119,8 +119,8 @@ async function loadDraft(env: Env, sql: SqlExecutor, comparison: ComparisonGrant
   return draft
 }
 
-function diffSignature(diffs: JudgmentDiff[], draft: DraftComparison | null) {
-  return comparisonSignature(diffs, draft?.grants.map(grant => grant.id))
+function diffSignature(diffs: JudgmentDiff[]) {
+  return comparisonSignature(diffs)
 }
 
 async function changeConfirmations(
@@ -130,7 +130,7 @@ async function changeConfirmations(
 ) {
   const selected = command.type === 'confirmChange' ? diffs.find(diff => diff.id === command.diffId) : undefined
   if (command.type === 'confirmChange' && !selected) throw stale()
-  const hashes = new Map(await Promise.all(diffs.map(async diff => [diff.id, await sha256Hex(diffSignature([diff], draft))] as const)))
+  const hashes = new Map(await Promise.all(diffs.map(async diff => [diff.id, await sha256Hex(diffSignature([diff]))] as const)))
   const keys = [comparison.userId, comparison.versionId, comparison.targetKind, comparison.targetId]
   return ctx.storage.transactionSync(() => {
     assertVisible(sql, comparison)
@@ -281,7 +281,7 @@ export async function explainChanges(
   const left = savedJudgment(snapshot)
   const right = draft?.judgment ?? savedJudgment(JSON.parse(String(targetVersion!.snapshot_json)))
   const diffs = changes(left, right)
-  const expected = diffSignature(diffs, draft)
+  const expected = diffSignature(diffs)
   if (command.signature && command.signature !== await sha256Hex(expected)) throw stale()
   if (command.type !== 'explainChanges')
     return changeConfirmations(ctx, sql, comparison, draft, diffs, command)
@@ -470,7 +470,7 @@ export async function explainChanges(
       const latest = await loadDraft(env, sql, comparison)
       assertVisible(sql, comparison)
       if (!grantsCurrent(sql, userId, comparison.targetId, draft.grants)) throw denied()
-      if (!latest || diffSignature(changes(left, latest.judgment), latest) !== expected) throw stale()
+      if (!latest || diffSignature(changes(left, latest.judgment)) !== expected) throw stale()
     }
     return {
       suggestions: (result.output as A6).items.map((item) => ({

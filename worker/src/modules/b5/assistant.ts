@@ -146,7 +146,7 @@ export function finishAsk(sql: SqlExecutor, matterId: string, target: string, ou
     const ask = parseAsk(row.lab_ask_json)
     const plan = ask ? labContext(sql, matterId).plans.find(p => p.route.id === ask.routeId && labExplanationKey(p) === ask.signature) : undefined
     const text = output?.text ?? (plan ? 'AI 解释暂不可用。程序结果：' + plan.feasibility + '。'
-      : 'AI 解释暂不可用。当前比较说明已填写条件下的结果。')
+      : '当前比较只能说明已填条件下的结果。尚未核实的前提，需要向相关人员确认。')
     const explanation = output ? {
       basis: output.uncertainty.basis,
       cannotJudge: output.uncertainty.cannot_judge,
