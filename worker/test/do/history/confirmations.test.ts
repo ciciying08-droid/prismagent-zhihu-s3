@@ -2,6 +2,7 @@ import { runInDurableObject } from 'cloudflare:test'
 import { expect, it } from 'vitest'
 import { changes, comparisonSignature, type Judgment } from '@prism/shared/domain'
 import { sha256Hex } from '../../../src/lib/json'
+import { revokeDraftComparisons } from '../../../src/modules/b1/lifecycle/expiry'
 import { cases, referenceFixture } from './reference-fixture'
 
 type Snapshot = { reasons: { id: string; text: string }[]; conditions: { id: string; text: string }[] }
@@ -67,4 +68,17 @@ it.each(cases)('AT09 $scenario 确认写回后刷新仍在，差异内容变化�
   expect((await confirm('reasonsr', 'fact_changed', nextSignature)).status).toBe(200)
   expect((await post('/commands', { type: 'deleteVersion', id: source })).status).toBe(200)
   expect((await read(nextSignature)).status).toBe(404)
+})
+
+it.each(cases)('AT09 $scenario 撤权或过期时删掉当前事项上已确认的变化类型', async (example) => {
+  const { source, matterId, userId, visitor } = await referenceFixture(example)
+  await runInDurableObject(visitor, (_, ctx) => {
+    ctx.storage.sql.exec(`INSERT INTO comparison_confirmation
+      (user_id,source_version_id,target_kind,target_id,diff_id,diff_digest,confirmed_type)
+      VALUES(?,?,'matter',?,?,?,'fact_changed')`, userId, source, matterId, 'reasonsr', 'digest')
+  })
+  await runInDurableObject(visitor, (_, ctx) => {
+    revokeDraftComparisons(ctx.storage.sql, userId, matterId, Date.now())
+    expect(ctx.storage.sql.exec('SELECT COUNT(*) AS n FROM comparison_confirmation').one().n).toBe(0)
+  })
 })
